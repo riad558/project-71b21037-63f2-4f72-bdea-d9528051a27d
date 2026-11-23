@@ -13,10 +13,15 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedPostRouteImport } from './routes/_authenticated/post'
+import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as TasksIndexRouteImport } from './routes/tasks.index'
 import { Route as TasksTaskIdRouteImport } from './routes/tasks.$taskId'
 import { Route as UUserIdRouteImport } from './routes/u.$userId'
+import { Route as AuthenticatedDisputesDisputeIdRouteImport } from './routes/_authenticated/disputes.$disputeId'
+import { Route as AuthenticatedWorkspaceTaskIdRouteImport } from './routes/_authenticated/workspace.$taskId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -37,9 +42,24 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedPostRoute = AuthenticatedPostRouteImport.update({
   id: '/post',
   path: '/post',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const TasksIndexRoute = TasksIndexRouteImport.update({
@@ -57,24 +77,46 @@ const UUserIdRoute = UUserIdRouteImport.update({
   path: '/u/$userId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedDisputesDisputeIdRoute =
+  AuthenticatedDisputesDisputeIdRouteImport.update({
+    id: '/disputes/$disputeId',
+    path: '/disputes/$disputeId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedWorkspaceTaskIdRoute =
+  AuthenticatedWorkspaceTaskIdRouteImport.update({
+    id: '/workspace/$taskId',
+    path: '/workspace/$taskId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/admin': typeof AuthenticatedAdminRoute
+  '/dashboard': typeof AuthenticatedDashboardRoute
   '/post': typeof AuthenticatedPostRoute
+  '/settings': typeof AuthenticatedSettingsRoute
   '/tasks/$taskId': typeof TasksTaskIdRoute
   '/u/$userId': typeof UUserIdRoute
   '/tasks/': typeof TasksIndexRoute
+  '/disputes/$disputeId': typeof AuthenticatedDisputesDisputeIdRoute
+  '/workspace/$taskId': typeof AuthenticatedWorkspaceTaskIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/admin': typeof AuthenticatedAdminRoute
+  '/dashboard': typeof AuthenticatedDashboardRoute
   '/post': typeof AuthenticatedPostRoute
+  '/settings': typeof AuthenticatedSettingsRoute
   '/tasks/$taskId': typeof TasksTaskIdRoute
   '/u/$userId': typeof UUserIdRoute
   '/tasks': typeof TasksIndexRoute
+  '/disputes/$disputeId': typeof AuthenticatedDisputesDisputeIdRoute
+  '/workspace/$taskId': typeof AuthenticatedWorkspaceTaskIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -82,10 +124,15 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/post': typeof AuthenticatedPostRoute
+  '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/tasks/$taskId': typeof TasksTaskIdRoute
   '/u/$userId': typeof UUserIdRoute
   '/tasks/': typeof TasksIndexRoute
+  '/_authenticated/disputes/$disputeId': typeof AuthenticatedDisputesDisputeIdRoute
+  '/_authenticated/workspace/$taskId': typeof AuthenticatedWorkspaceTaskIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -93,29 +140,44 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/reset-password'
+    | '/admin'
+    | '/dashboard'
     | '/post'
+    | '/settings'
     | '/tasks/$taskId'
     | '/u/$userId'
     | '/tasks/'
+    | '/disputes/$disputeId'
+    | '/workspace/$taskId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
     | '/reset-password'
+    | '/admin'
+    | '/dashboard'
     | '/post'
+    | '/settings'
     | '/tasks/$taskId'
     | '/u/$userId'
     | '/tasks'
+    | '/disputes/$disputeId'
+    | '/workspace/$taskId'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
     | '/reset-password'
+    | '/_authenticated/admin'
+    | '/_authenticated/dashboard'
     | '/_authenticated/post'
+    | '/_authenticated/settings'
     | '/tasks/$taskId'
     | '/u/$userId'
     | '/tasks/'
+    | '/_authenticated/disputes/$disputeId'
+    | '/_authenticated/workspace/$taskId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -158,11 +220,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard': {
+      id: '/_authenticated/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/post': {
       id: '/_authenticated/post'
       path: '/post'
       fullPath: '/post'
       preLoaderRoute: typeof AuthenticatedPostRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/settings': {
+      id: '/_authenticated/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AuthenticatedSettingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/tasks/': {
@@ -186,15 +269,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UUserIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/disputes/$disputeId': {
+      id: '/_authenticated/disputes/$disputeId'
+      path: '/disputes/$disputeId'
+      fullPath: '/disputes/$disputeId'
+      preLoaderRoute: typeof AuthenticatedDisputesDisputeIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/workspace/$taskId': {
+      id: '/_authenticated/workspace/$taskId'
+      path: '/workspace/$taskId'
+      fullPath: '/workspace/$taskId'
+      preLoaderRoute: typeof AuthenticatedWorkspaceTaskIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+  AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedPostRoute: typeof AuthenticatedPostRoute
+  AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
+  AuthenticatedDisputesDisputeIdRoute: typeof AuthenticatedDisputesDisputeIdRoute
+  AuthenticatedWorkspaceTaskIdRoute: typeof AuthenticatedWorkspaceTaskIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+  AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedPostRoute: AuthenticatedPostRoute,
+  AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
+  AuthenticatedDisputesDisputeIdRoute: AuthenticatedDisputesDisputeIdRoute,
+  AuthenticatedWorkspaceTaskIdRoute: AuthenticatedWorkspaceTaskIdRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

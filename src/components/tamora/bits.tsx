@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { useI18n } from "@/lib/i18n";
-import type { TaskStatus } from "@/lib/api";
+import type { DisputeStatus, TaskStatus } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 const STATUS_VARIANT: Record<TaskStatus, "info" | "warning" | "highlight" | "success" | "danger" | "muted"> = {
@@ -127,4 +127,11 @@ export function LoadingBlock() {
       {t("common.loading")}
     </div>
   );
+}
+
+const DISPUTE_VARIANT = { open: "danger", under_review: "warning", resolved: "success", closed: "muted" } as const;
+
+export function DisputeStatusBadge({ status }: { status: DisputeStatus }) {
+  const { t } = useI18n();
+  return <Badge variant={DISPUTE_VARIANT[status]}>{t(`dispute.status.${status}`)}</Badge>;
 }

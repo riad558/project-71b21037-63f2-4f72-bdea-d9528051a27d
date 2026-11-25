@@ -176,7 +176,7 @@ function AddEntryForm({ disputeId }: { disputeId: string }) {
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (!user || body.trim().length < 3) return;
-    if (url && !isSafeUrl(url)) return toast.error(t("common.error"));
+    if (url && !isSafeUrl(url)) { toast.error(t("common.error")); return; }
     setBusy(true);
     const { error } = await supabase.from("dispute_entries").insert({
       dispute_id: disputeId,
@@ -186,7 +186,7 @@ function AddEntryForm({ disputeId }: { disputeId: string }) {
       evidence_url: url.trim() || null,
     });
     setBusy(false);
-    if (error) return toast.error(errorMessage(error, t("common.error")));
+    if (error) { toast.error(errorMessage(error, t("common.error"))); return; }
     toast.success(t("dispute.entryAdded"));
     setBody("");
     setUrl("");
@@ -218,14 +218,15 @@ function AdminPanel({ dispute }: { dispute: Dispute }) {
   const [busy, setBusy] = useState(false);
   async function save() {
     setBusy(true);
-    const { error } = await supabase.rpc("admin_update_dispute", {
+    const args: { _dispute_id: string; _status: DisputeStatus; _decision?: string; _task_status?: TaskStatus } = {
       _dispute_id: dispute.id,
       _status: status,
-      _decision: decision.trim() || undefined,
-      _task_status: outcome === "none" ? undefined : outcome,
-    });
+    };
+    if (decision.trim()) args._decision = decision.trim();
+    if (outcome !== "none") args._task_status = outcome;
+    const { error } = await supabase.rpc("admin_update_dispute", args);
     setBusy(false);
-    if (error) return toast.error(errorMessage(error, t("common.error")));
+    if (error) { toast.error(errorMessage(error, t("common.error"))); return; }
     toast.success(t("dispute.updated"));
     setDecision("");
     setOutcome("none");

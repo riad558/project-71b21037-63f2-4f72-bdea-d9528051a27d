@@ -51,7 +51,7 @@ function SettingsPage() {
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (!form.display_name.trim()) return toast.error(t("settings.nameRequired"));
+    if (!form.display_name.trim()) { toast.error(t("settings.nameRequired")); return; }
     setBusy(true);
     const skills = Array.from(new Set(form.skills.split(/[,،]/).map((s) => s.trim()).filter(Boolean))).slice(0, 30);
     const { error } = await supabase
@@ -67,7 +67,7 @@ function SettingsPage() {
       })
       .eq("id", user!.id);
     setBusy(false);
-    if (error) return toast.error(errorMessage(error, t("common.error")));
+    if (error) { toast.error(errorMessage(error, t("common.error"))); return; }
     toast.success(t("settings.saved"));
     qc.invalidateQueries({ queryKey: ["me"] });
     qc.invalidateQueries({ queryKey: ["profile", user!.id] });

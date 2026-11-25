@@ -16,8 +16,8 @@ const TABS = ["posted", "working", "applications", "notifications"] as const;
 type Tab = (typeof TABS)[number];
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
-  validateSearch: (s: Record<string, unknown>): { tab?: Tab } => ({
-    tab: TABS.includes(s.tab as Tab) ? (s.tab as Tab) : undefined,
+  validateSearch: (s: Record<string, unknown>): { tab?: Tab | undefined } => ({
+    tab: TABS.includes(s["tab"] as Tab) ? (s["tab"] as Tab) : undefined,
   }),
   head: () => ({
     meta: [
@@ -149,7 +149,7 @@ function DashboardPage() {
   );
 }
 
-function Stat({ label, value, className }: { label: string; value: number; className?: string }) {
+function Stat({ label, value, className }: { label: string; value: number; className?: string | undefined }) {
   return (
     <div className={`rounded-2xl border bg-card p-5 shadow-card ${className ?? ""}`}>
       <p className="text-sm text-muted-foreground">{label}</p>

@@ -176,7 +176,7 @@ function PosterActions({ task }: { task: TaskWithPeople }) {
   if (task.status !== "open") return null;
   async function cancel() {
     const { error } = await supabase.from("tasks").update({ status: "cancelled" }).eq("id", task.id);
-    if (error) return toast.error(errorMessage(error, t("common.error")));
+    if (error) { toast.error(errorMessage(error, t("common.error"))); return; }
     toast.success(t("task.cancelled"));
     qc.invalidateQueries({ queryKey: ["task", task.id] });
   }
@@ -236,7 +236,7 @@ function ApplyPanel({ task }: { task: TaskWithPeople }) {
   if (mine) {
     async function withdraw() {
       const { error } = await supabase.from("applications").update({ status: "withdrawn" }).eq("id", mine!.id);
-      if (error) return toast.error(errorMessage(error, t("common.error")));
+      if (error) { toast.error(errorMessage(error, t("common.error"))); return; }
       toast.success(t("task.withdrawn"));
       qc.invalidateQueries({ queryKey: ["task", task.id] });
     }
@@ -267,7 +267,7 @@ function ApplyPanel({ task }: { task: TaskWithPeople }) {
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (cover.trim().length < 10) return toast.error(t("task.coverMin"));
+    if (cover.trim().length < 10) { toast.error(t("task.coverMin")); return; }
     setBusy(true);
     const priceNum = Number(price);
     const { error } = await supabase.from("applications").insert({
@@ -277,7 +277,7 @@ function ApplyPanel({ task }: { task: TaskWithPeople }) {
       proposed_budget: price && priceNum > 0 ? priceNum : null,
     });
     setBusy(false);
-    if (error) return toast.error(errorMessage(error, t("common.error")));
+    if (error) { toast.error(errorMessage(error, t("common.error"))); return; }
     toast.success(t("task.proposalSent"));
     setCover("");
     qc.invalidateQueries({ queryKey: ["task", task.id] });
@@ -322,7 +322,7 @@ function ApplicantsPanel({ taskId, open, currency }: { taskId: string; open: boo
 
   async function select(app: ApplicationWithProvider) {
     const { error } = await supabase.rpc("select_provider", { _application_id: app.id });
-    if (error) return toast.error(errorMessage(error, t("common.error")));
+    if (error) { toast.error(errorMessage(error, t("common.error"))); return; }
     toast.success(t("task.selected"));
     qc.invalidateQueries({ queryKey: ["task", taskId] });
   }

@@ -29,7 +29,7 @@ const TABS = ["overview", "users", "reports", "disputes", "tasks"] as const;
 type Tab = (typeof TABS)[number];
 
 export const Route = createFileRoute("/_authenticated/admin")({
-  validateSearch: (s: Record<string, unknown>): { tab?: Tab } => ({ tab: TABS.includes(s.tab as Tab) ? (s.tab as Tab) : undefined }),
+  validateSearch: (s: Record<string, unknown>): { tab?: Tab | undefined } => ({ tab: TABS.includes(s["tab"] as Tab) ? (s["tab"] as Tab) : undefined }),
   beforeLoad: async ({ context }) => {
     const { data } = await supabase.from("user_roles").select("role").eq("user_id", context.user.id).eq("role", "admin").maybeSingle();
     if (!data) throw redirect({ to: "/dashboard" });
@@ -201,7 +201,7 @@ function StatusActions({ profile }: { profile: Profile }) {
   if (profile.id === user?.id) return <Badge variant="primary">{t("admin.you")}</Badge>;
   async function set(status: AccountStatus) {
     const { error } = await supabase.rpc("admin_set_user_status", { _user_id: profile.id, _status: status });
-    if (error) return toast.error(errorMessage(error, t("common.error")));
+    if (error) { toast.error(errorMessage(error, t("common.error"))); return; }
     toast.success(t("admin.statusUpdated"));
     qc.invalidateQueries({ queryKey: ["admin"] });
     qc.invalidateQueries({ queryKey: ["profile", profile.id] });
@@ -284,7 +284,7 @@ function ReportCard({ report }: { report: ReportRow }) {
   const [note, setNote] = useState(report.admin_note);
   async function update(patch: { status?: ReportStatus; admin_note?: string }) {
     const { error } = await supabase.from("reports").update(patch).eq("id", report.id);
-    if (error) return toast.error(errorMessage(error, t("common.error")));
+    if (error) { toast.error(errorMessage(error, t("common.error"))); return; }
     toast.success(t("admin.reportUpdated"));
     qc.invalidateQueries({ queryKey: ["admin"] });
   }
@@ -367,7 +367,7 @@ function TasksTab({ tasks }: { tasks: TaskWithPeople[] }) {
   const list = tasks.filter((x) => x.title.toLowerCase().includes(q.trim().toLowerCase()));
   async function toggle(task: TaskWithPeople) {
     const { error } = await supabase.rpc("admin_set_task_hidden", { _task_id: task.id, _hidden: !task.hidden });
-    if (error) return toast.error(errorMessage(error, t("common.error")));
+    if (error) { toast.error(errorMessage(error, t("common.error"))); return; }
     toast.success(t("admin.listingUpdated"));
     qc.invalidateQueries({ queryKey: ["admin"] });
     qc.invalidateQueries({ queryKey: ["tasks"] });

@@ -62,7 +62,7 @@ function PostPage() {
       .select("id")
       .single();
     setBusy(false);
-    if (error) return toast.error(errorMessage(error, t("common.error")));
+    if (error) { toast.error(errorMessage(error, t("common.error"))); return; }
     toast.success(t("post.published"));
     qc.invalidateQueries({ queryKey: ["tasks"] });
     navigate({ to: "/tasks/$taskId", params: { taskId: data.id } });
@@ -75,14 +75,14 @@ function PostPage() {
       <PageHeader title={t("post.title")} subtitle={t("post.subtitle")} />
       {inactive ? <div className="mb-6 rounded-2xl bg-destructive-soft p-4 text-sm text-destructive">{t("task.accountInactive")}</div> : null}
       <form onSubmit={submit} className="space-y-6 rounded-3xl border bg-card p-6 shadow-card sm:p-8" noValidate>
-        <Field label={t("post.fTitle")} error={errors.title} htmlFor="title">
+        <Field label={t("post.fTitle")} error={errors["title"]} htmlFor="title">
           <Input id="title" value={form.title} onChange={(e) => set("title")(e.target.value)} placeholder={t("post.titlePh")} maxLength={140} />
         </Field>
-        <Field label={t("post.fDescription")} error={errors.description} htmlFor="description">
+        <Field label={t("post.fDescription")} error={errors["description"]} htmlFor="description">
           <Textarea id="description" rows={7} value={form.description} onChange={(e) => set("description")(e.target.value)} placeholder={t("post.descPh")} maxLength={5000} />
         </Field>
         <div className="grid gap-6 sm:grid-cols-2">
-          <Field label={t("post.fCategory")} error={errors.category}>
+          <Field label={t("post.fCategory")} error={errors["category"]}>
             <Select value={form.category} onValueChange={set("category")}>
               <SelectTrigger aria-label={t("post.fCategory")}>
                 <SelectValue placeholder={t("post.chooseCategory")} />
@@ -101,12 +101,12 @@ function PostPage() {
               </SelectContent>
             </Select>
           </Field>
-          <Field label={t("post.fDeadline")} error={errors.deadline} htmlFor="deadline" optional={t("common.optional")}>
+          <Field label={t("post.fDeadline")} error={errors["deadline"]} htmlFor="deadline" optional={t("common.optional")}>
             <Input id="deadline" type="date" value={form.deadline} onChange={(e) => set("deadline")(e.target.value)} />
           </Field>
         </div>
         <div className="grid grid-cols-[1fr_120px] gap-4">
-          <Field label={t("post.fBudget")} error={errors.budget} htmlFor="budget">
+          <Field label={t("post.fBudget")} error={errors["budget"]} htmlFor="budget">
             <Input id="budget" type="number" min={1} step="0.01" inputMode="decimal" value={form.budget} onChange={(e) => set("budget")(e.target.value)} />
           </Field>
           <Field label={t("post.fCurrency")}>
@@ -135,7 +135,7 @@ function PostPage() {
   );
 }
 
-function Field({ label, error, htmlFor, optional, children }: { label: string; error?: string; htmlFor?: string; optional?: string; children: ReactNode }) {
+function Field({ label, error, htmlFor, optional, children }: { label: string; error?: string | undefined; htmlFor?: string | undefined; optional?: string | undefined; children: ReactNode }) {
   return (
     <div className="space-y-2">
       <Label htmlFor={htmlFor}>

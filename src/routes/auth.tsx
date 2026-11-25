@@ -14,9 +14,9 @@ import { Logo } from "@/components/tamora/bits";
 type Mode = "signin" | "signup" | "forgot";
 
 export const Route = createFileRoute("/auth")({
-  validateSearch: (search: Record<string, unknown>): { redirect?: string; mode?: Mode } => ({
-    redirect: typeof search.redirect === "string" ? search.redirect : undefined,
-    mode: search.mode === "signup" || search.mode === "forgot" ? search.mode : undefined,
+  validateSearch: (search: Record<string, unknown>): { redirect?: string | undefined; mode?: Mode | undefined } => ({
+    redirect: typeof search["redirect"] === "string" ? search["redirect"] : undefined,
+    mode: search["mode"] === "signup" || search["mode"] === "forgot" ? search["mode"] : undefined,
   }),
   head: () => ({
     meta: [
@@ -76,7 +76,7 @@ function AuthPage() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     setNotice(null);
-    if (mode !== "forgot" && password.length < 8) return toast.error(t("auth.passwordMin"));
+    if (mode !== "forgot" && password.length < 8) { toast.error(t("auth.passwordMin")); return; }
     setBusy(true);
     try {
       if (mode === "signin") {

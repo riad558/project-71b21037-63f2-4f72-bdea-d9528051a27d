@@ -160,7 +160,7 @@ function StatusPanel({
   isProvider: boolean;
   otherName: string;
   submissions: Submission[];
-  disputeId?: string;
+  disputeId?: string | undefined;
 }) {
   const { t } = useI18n();
   const refresh = useRefresh(task.id);
@@ -168,7 +168,7 @@ function StatusPanel({
 
   async function accept() {
     const { error } = await supabase.rpc("accept_work", { _task_id: task.id });
-    if (error) return toast.error(errorMessage(error, t("common.error")));
+    if (error) { toast.error(errorMessage(error, t("common.error"))); return; }
     toast.success(t("ws.accepted"));
     refresh();
   }
@@ -362,11 +362,13 @@ function SubmitWorkDialog({ taskId, onDone }: { taskId: string; onDone: () => vo
   const [busy, setBusy] = useState(false);
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (link && !isSafeUrl(link)) return toast.error(t("common.error"));
+    if (link && !isSafeUrl(link)) { toast.error(t("common.error")); return; }
     setBusy(true);
-    const { error } = await supabase.rpc("submit_work", { _task_id: taskId, _message: message.trim(), _link: link.trim() || undefined });
+    const args: { _task_id: string; _message: string; _link?: string } = { _task_id: taskId, _message: message.trim() };
+    if (link.trim()) args._link = link.trim();
+    const { error } = await supabase.rpc("submit_work", args);
     setBusy(false);
-    if (error) return toast.error(errorMessage(error, t("common.error")));
+    if (error) { toast.error(errorMessage(error, t("common.error"))); return; }
     toast.success(t("ws.submitted"));
     setOpen(false);
     setMessage("");
@@ -471,7 +473,7 @@ function ReviewPanel({ task, reviews, isPoster }: { task: TaskWithPeople; review
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (!rating) return toast.error(t("ws.chooseRating"));
+    if (!rating) { toast.error(t("ws.chooseRating")); return; }
     if (!other || !user) return;
     setBusy(true);
     const { error } = await supabase.from("reviews").insert({
@@ -482,7 +484,7 @@ function ReviewPanel({ task, reviews, isPoster }: { task: TaskWithPeople; review
       comment: comment.trim(),
     });
     setBusy(false);
-    if (error) return toast.error(errorMessage(error, t("common.error")));
+    if (error) { toast.error(errorMessage(error, t("common.error"))); return; }
     toast.success(t("ws.reviewSaved"));
     refresh();
     qc.invalidateQueries({ queryKey: ["profile", other.id] });
@@ -560,7 +562,7 @@ function Chat({ taskId, canSend, posterId }: { taskId: string; canSend: boolean;
     setBusy(true);
     const { error } = await supabase.from("task_messages").insert({ task_id: taskId, sender_id: user.id, body: text });
     setBusy(false);
-    if (error) return toast.error(errorMessage(error, t("common.error")));
+    if (error) { toast.error(errorMessage(error, t("common.error"))); return; }
     setBody("");
     qc.invalidateQueries({ queryKey: ["messages", taskId] });
   }

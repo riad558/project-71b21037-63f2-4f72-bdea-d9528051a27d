@@ -15,7 +15,7 @@ const STATUS_VARIANT: Record<TaskStatus, "info" | "warning" | "highlight" | "suc
   cancelled: "muted",
 };
 
-export function StatusBadge({ status, className }: { status: TaskStatus; className?: string }) {
+export function StatusBadge({ status, className }: { status: TaskStatus; className?: string | undefined }) {
   const { t } = useI18n();
   return (
     <Badge variant={STATUS_VARIANT[status]} className={className}>
@@ -43,9 +43,9 @@ export function UserAvatar({
   url,
   className,
 }: {
-  name?: string | null;
-  url?: string | null;
-  className?: string;
+  name?: string | null | undefined;
+  url?: string | null | undefined;
+  className?: string | undefined;
 }) {
   const initials = (name ?? "?")
     .split(/\s+/)

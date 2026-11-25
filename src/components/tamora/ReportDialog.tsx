@@ -39,7 +39,7 @@ export function ReportDialog({
       details: details.trim(),
     });
     setBusy(false);
-    if (error) return toast.error(errorMessage(error, t("common.error")));
+    if (error) { toast.error(errorMessage(error, t("common.error"))); return; }
     toast.success(t("report.sent"));
     setOpen(false);
     setDetails("");

@@ -44,11 +44,11 @@ function ResetPasswordPage() {
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    if (password.length < 8) return toast.error(t("auth.passwordMin"));
+    if (password.length < 8) { toast.error(t("auth.passwordMin")); return; }
     setBusy(true);
     const { error } = await supabase.auth.updateUser({ password });
     setBusy(false);
-    if (error) return toast.error(errorMessage(error, t("common.error")));
+    if (error) { toast.error(errorMessage(error, t("common.error"))); return; }
     toast.success(t("auth.passwordUpdated"));
     navigate({ to: "/dashboard" });
   }

@@ -24,11 +24,11 @@ function num(v: unknown): number | undefined {
 
 export const Route = createFileRoute("/tasks/")({
   validateSearch: (s: Record<string, unknown>): BrowseSearch => ({
-    q: typeof s.q === "string" && s.q.trim() ? s.q.slice(0, 100) : undefined,
-    category: isCategory(s.category) ? s.category : undefined,
-    min: num(s.min),
-    max: num(s.max),
-    sort: SORTS.includes(s.sort as Sort) ? (s.sort as Sort) : undefined,
+    q: typeof s["q"] === "string" && s["q"].trim() ? s["q"].slice(0, 100) : undefined,
+    category: isCategory(s["category"]) ? s["category"] : undefined,
+    min: num(s["min"]),
+    max: num(s["max"]),
+    sort: SORTS.includes(s["sort"] as Sort) ? (s["sort"] as Sort) : undefined,
   }),
   head: () => ({
     meta: [

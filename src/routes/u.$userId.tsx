@@ -152,7 +152,7 @@ function ProfilePage() {
                       </Link>
                       <Stars value={r.rating} />
                     </div>
-                    {r.comment ? <p className="mt-3 whitespace-pre-line text-sm leading-relaxed">{r.comment}</p> : null}
+                    {r.comment ? <p dir="auto" className="mt-3 whitespace-pre-line text-sm leading-relaxed">{r.comment}</p> : null}
                     {r.task ? (
                       <Link to="/tasks/$taskId" params={{ taskId: r.task.id }} className="mt-2 inline-block text-xs font-medium text-primary hover:underline">
                         {r.task.title}
@@ -184,7 +184,7 @@ function Section({ title, body }: { title: string; body: string }) {
   return (
     <div>
       <h2 className="text-lg font-bold">{title}</h2>
-      <p className="mt-2 whitespace-pre-line leading-relaxed text-foreground/90">{body}</p>
+      <p dir="auto" className="mt-2 whitespace-pre-line leading-relaxed text-foreground/90">{body}</p>
     </div>
   );
 }

@@ -120,11 +120,11 @@ function DisputePage() {
         </div>
         <div className="mt-5 rounded-2xl bg-destructive-soft p-4">
           <p className="text-xs font-semibold text-destructive">{t("dispute.reason")}</p>
-          <p className="mt-1 whitespace-pre-line text-sm">{dispute.reason}</p>
+          <p dir="auto" className="mt-1 whitespace-pre-line text-sm">{dispute.reason}</p>
         </div>
         <div className="mt-4 rounded-2xl bg-secondary p-4">
           <p className="text-xs font-semibold text-muted-foreground">{t("dispute.decision")}</p>
-          <p className="mt-1 whitespace-pre-line text-sm">{dispute.decision || t("dispute.noDecision")}</p>
+          <p dir="auto" className="mt-1 whitespace-pre-line text-sm">{dispute.decision || t("dispute.noDecision")}</p>
         </div>
       </header>
 
@@ -145,7 +145,7 @@ function DisputePage() {
                   <Badge variant="muted">{t(`dispute.kind.${e.kind as "statement"}`)}</Badge>
                   <span>{formatRelative(e.created_at)}</span>
                 </div>
-                <p className="mt-1.5 whitespace-pre-line text-sm">{entryText(e)}</p>
+                <p dir="auto" className="mt-1.5 whitespace-pre-line text-sm">{entryText(e)}</p>
                 {isSafeUrl(e.evidence_url) ? (
                   <a href={e.evidence_url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
                     <ExternalLink className="size-4" /> {t("ws.openLink")}

@@ -423,7 +423,7 @@ function SubmissionCard({ submission, index, highlight }: { submission: Submissi
         </p>
         <Badge variant={DECISION_VARIANT[submission.decision]}>{t(`ws.decision.${submission.decision}`)}</Badge>
       </div>
-      <p className="mt-2 whitespace-pre-line text-sm">{submission.message}</p>
+      <p dir="auto" className="mt-2 whitespace-pre-line text-sm">{submission.message}</p>
       {isSafeUrl(submission.link) ? (
         <a href={submission.link} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
           <ExternalLink className="size-4" /> {t("ws.openLink")}
@@ -578,7 +578,7 @@ function Chat({ taskId, canSend, posterId }: { taskId: string; canSend: boolean;
             <div key={m.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
               <div className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-sm ${mine ? "rounded-ee-sm bg-primary text-primary-foreground" : "rounded-es-sm border bg-card"}`}>
                 {!mine ? <p className="mb-0.5 text-[11px] font-semibold opacity-70">{m.sender_id === posterId ? t("ws.poster") : t("ws.provider")}</p> : null}
-                <p className="whitespace-pre-line break-words">{m.body}</p>
+                <p dir="auto" className="whitespace-pre-line break-words">{m.body}</p>
                 <p className={`mt-1 text-[10px] ${mine ? "opacity-70" : "text-muted-foreground"}`}>{formatRelative(m.created_at)}</p>
               </div>
             </div>

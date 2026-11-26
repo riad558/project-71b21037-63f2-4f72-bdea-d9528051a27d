@@ -315,7 +315,7 @@ function ReportCard({ report }: { report: ReportRow }) {
           ) : null}
         </div>
       </div>
-      {report.details ? <p className="mt-3 whitespace-pre-line rounded-xl bg-secondary p-3 text-sm">{report.details}</p> : null}
+      {report.details ? <p dir="auto" className="mt-3 whitespace-pre-line rounded-xl bg-secondary p-3 text-sm">{report.details}</p> : null}
       <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
         <div className="space-y-1">
           <label className="text-xs font-semibold text-muted-foreground" htmlFor={`note-${report.id}`}>{t("admin.note")}</label>

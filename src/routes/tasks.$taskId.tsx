@@ -99,11 +99,11 @@ function TaskPage() {
             </dl>
 
             <h2 className="mt-8 text-lg font-bold">{t("task.description")}</h2>
-            <p className="mt-2 whitespace-pre-line leading-relaxed text-foreground/90">{task.description}</p>
+            <p dir="auto" className="mt-2 whitespace-pre-line leading-relaxed text-foreground/90">{task.description}</p>
             {task.requirements ? (
               <>
                 <h2 className="mt-8 text-lg font-bold">{t("task.requirements")}</h2>
-                <p className="mt-2 whitespace-pre-line leading-relaxed text-foreground/90">{task.requirements}</p>
+                <p dir="auto" className="mt-2 whitespace-pre-line leading-relaxed text-foreground/90">{task.requirements}</p>
               </>
             ) : null}
           </div>
@@ -246,7 +246,7 @@ function ApplyPanel({ task }: { task: TaskWithPeople }) {
           <p className="font-semibold">{t("task.alreadyApplied")}</p>
           <Badge variant={mine.status === "accepted" ? "success" : mine.status === "pending" ? "info" : "muted"}>{t(`app.${mine.status}`)}</Badge>
         </div>
-        <p className="mt-3 line-clamp-4 whitespace-pre-line text-sm text-muted-foreground">{mine.cover_letter}</p>
+        <p dir="auto" className="mt-3 line-clamp-4 whitespace-pre-line text-sm text-muted-foreground">{mine.cover_letter}</p>
         {mine.proposed_budget ? <p className="mt-2 text-sm font-semibold tabular">{formatMoney(mine.proposed_budget, task.currency)}</p> : null}
         {mine.status === "pending" ? (
           <Button variant="outline" size="sm" className="mt-4" onClick={withdraw}>
@@ -360,7 +360,7 @@ function ApplicantsPanel({ taskId, open, currency }: { taskId: string; open: boo
                   ) : null}
                 </div>
               </div>
-              <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-foreground/90">{app.cover_letter}</p>
+              <p dir="auto" className="mt-3 whitespace-pre-line text-sm leading-relaxed text-foreground/90">{app.cover_letter}</p>
               {open && app.status === "pending" ? (
                 <AlertDialog>
                   <AlertDialogTrigger asChild>

@@ -15,7 +15,13 @@ import { EmptyState, LoadingBlock, PageHeader } from "@/components/tamora/bits";
 const SORTS = ["newest", "budget_high", "budget_low", "deadline"] as const;
 type Sort = (typeof SORTS)[number];
 
-type BrowseSearch = { q?: string; category?: CategoryKey; min?: number; max?: number; sort?: Sort };
+type BrowseSearch = {
+  q?: string | undefined;
+  category?: CategoryKey | undefined;
+  min?: number | undefined;
+  max?: number | undefined;
+  sort?: Sort | undefined;
+};
 
 function num(v: unknown): number | undefined {
   const n = Number(v);

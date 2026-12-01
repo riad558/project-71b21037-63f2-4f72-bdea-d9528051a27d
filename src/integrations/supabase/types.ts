@@ -204,6 +204,73 @@ export type Database = {
           },
         ]
       }
+      pi_payments: {
+        Row: {
+          amount: number
+          created_at: string
+          currency: string
+          error_note: string | null
+          id: string
+          payee_id: string
+          payer_id: string
+          payment_id: string
+          status: string
+          task_id: string
+          txid: string | null
+          updated_at: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          currency?: string
+          error_note?: string | null
+          id?: string
+          payee_id: string
+          payer_id: string
+          payment_id: string
+          status?: string
+          task_id: string
+          txid?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          currency?: string
+          error_note?: string | null
+          id?: string
+          payee_id?: string
+          payer_id?: string
+          payment_id?: string
+          status?: string
+          task_id?: string
+          txid?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pi_payments_payee_id_fkey"
+            columns: ["payee_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pi_payments_payer_id_fkey"
+            columns: ["payer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pi_payments_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -580,6 +647,57 @@ export type Database = {
       is_task_participant: {
         Args: { _task_id: string; _uid: string }
         Returns: boolean
+      }
+      pi_payment_begin: {
+        Args: { _amount: number; _payment_id: string; _task_id: string }
+        Returns: {
+          amount: number
+          created_at: string
+          currency: string
+          error_note: string | null
+          id: string
+          payee_id: string
+          payer_id: string
+          payment_id: string
+          status: string
+          task_id: string
+          txid: string | null
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "pi_payments"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      pi_payment_settle: {
+        Args: {
+          _note: string
+          _payment_id: string
+          _status: string
+          _txid: string
+        }
+        Returns: {
+          amount: number
+          created_at: string
+          currency: string
+          error_note: string | null
+          id: string
+          payee_id: string
+          payer_id: string
+          payment_id: string
+          status: string
+          task_id: string
+          txid: string | null
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "pi_payments"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
       report_problem: {
         Args: { _reason: string; _task_id: string }

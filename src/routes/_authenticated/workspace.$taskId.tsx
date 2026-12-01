@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, ArrowLeft, CheckCircle2, ExternalLink, FileUp, RotateCcw, Scale, Send } from "lucide-react";
+import { AlertTriangle, ArrowLeft, CheckCircle2, Coins, ExternalLink, FileUp, RotateCcw, Scale, Send } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -23,8 +23,10 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { useI18n } from "@/lib/i18n";
-import { errorMessage, isSafeUrl, TASK_WITH_PEOPLE, type Message, type Review, type Submission, type TaskWithPeople } from "@/lib/api";
+import { errorMessage, isSafeUrl, TASK_WITH_PEOPLE, type Message, type PiPayment, type Review, type Submission, type TaskWithPeople } from "@/lib/api";
 import { EmptyState, LoadingBlock, StarInput, Stars, StatusBadge, UserAvatar } from "@/components/tamora/bits";
+import { PayWithPiDialog, PiPaymentsPanel } from "@/components/tamora/PiPayments";
+import { canPayWithPi, hasPaidAlready } from "@/lib/payment-rules";
 
 export const Route = createFileRoute("/_authenticated/workspace/$taskId")({
   head: () => ({
@@ -49,11 +51,12 @@ function WorkspacePage() {
   const { data, isLoading } = useQuery({
     queryKey: ["workspace", taskId],
     queryFn: async () => {
-      const [task, subs, dispute, reviews] = await Promise.all([
+      const [task, subs, dispute, reviews, payments] = await Promise.all([
         supabase.from("tasks").select(TASK_WITH_PEOPLE).eq("id", taskId).maybeSingle(),
         supabase.from("submissions").select("*").eq("task_id", taskId).order("created_at", { ascending: true }),
         supabase.from("disputes").select("id, status").eq("task_id", taskId).order("created_at", { ascending: false }).limit(1).maybeSingle(),
         supabase.from("reviews").select("*").eq("task_id", taskId),
+        supabase.from("pi_payments").select("*").eq("task_id", taskId).order("created_at", { ascending: false }),
       ]);
       if (task.error) throw task.error;
       return {
@@ -61,6 +64,7 @@ function WorkspacePage() {
         submissions: (subs.data ?? []) as Submission[],
         dispute: dispute.data,
         reviews: (reviews.data ?? []) as Review[],
+        payments: (payments.data ?? []) as PiPayment[],
       };
     },
   });
@@ -77,6 +81,9 @@ function WorkspacePage() {
     );
 
   const other = isPoster ? task.provider : task.poster;
+  const payments = data.payments;
+  const alreadyPaid = hasPaidAlready(payments);
+  const payable = isPoster && canPayWithPi(task) && !alreadyPaid;
 
   return (
     <div className="container-page py-8">
@@ -110,10 +117,25 @@ function WorkspacePage() {
             otherName={other?.display_name ?? ""}
             submissions={data.submissions}
             disputeId={data.dispute?.id}
+            payTrigger={
+              payable ? (
+                <PayWithPiButton task={task} payeeName={other?.display_name ?? ""} variant="highlight" />
+              ) : undefined
+            }
           />
           {task.status === "completed" && (isPoster || isProvider) ? (
             <ReviewPanel task={task} reviews={data.reviews} isPoster={isPoster} />
           ) : null}
+          <PiPaymentsPanel
+            payments={payments}
+            posterName={task.poster?.display_name ?? ""}
+            providerName={task.provider?.display_name ?? ""}
+            action={
+              payable ? (
+                <PayWithPiButton task={task} payeeName={other?.display_name ?? ""} variant="outline" size="sm" />
+              ) : undefined
+            }
+          />
           <SubmissionHistory submissions={data.submissions} />
         </div>
         <Chat taskId={task.id} canSend={(isPoster || isProvider) && task.status !== "cancelled"} posterId={task.poster_id} />
@@ -147,6 +169,33 @@ function useRefresh(taskId: string) {
   };
 }
 
+function PayWithPiButton({
+  task,
+  payeeName,
+  variant = "outline",
+  size = "default",
+}: {
+  task: TaskWithPeople;
+  payeeName: string;
+  variant?: "outline" | "highlight";
+  size?: "default" | "sm" | "lg";
+}) {
+  const { t } = useI18n();
+  const refresh = useRefresh(task.id);
+  return (
+    <PayWithPiDialog
+      task={{ id: task.id, title: task.title, budget: Number(task.budget), currency: task.currency }}
+      payeeName={payeeName}
+      onPaid={refresh}
+      trigger={
+        <Button variant={variant} size={size}>
+          <Coins /> {t("pi.title")}
+        </Button>
+      }
+    />
+  );
+}
+
 function StatusPanel({
   task,
   isPoster,
@@ -154,6 +203,7 @@ function StatusPanel({
   otherName,
   submissions,
   disputeId,
+  payTrigger,
 }: {
   task: TaskWithPeople;
   isPoster: boolean;
@@ -161,6 +211,7 @@ function StatusPanel({
   otherName: string;
   submissions: Submission[];
   disputeId?: string | undefined;
+  payTrigger?: ReactNode;
 }) {
   const { t } = useI18n();
   const refresh = useRefresh(task.id);
@@ -231,6 +282,7 @@ function StatusPanel({
               refresh();
             }}
           />
+          {payTrigger}
         </div>
       </div>
     ) : (

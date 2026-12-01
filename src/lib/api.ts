@@ -11,6 +11,7 @@ export type Dispute = Tables<"disputes">;
 export type DisputeEntry = Tables<"dispute_entries">;
 export type Message = Tables<"task_messages">;
 export type NotificationRow = Tables<"notifications">;
+export type PiPayment = Tables<"pi_payments">;
 export type TaskStatus = Database["public"]["Enums"]["task_status"];
 export type AccountStatus = Database["public"]["Enums"]["account_status"];
 export type DisputeStatus = Database["public"]["Enums"]["dispute_status"];

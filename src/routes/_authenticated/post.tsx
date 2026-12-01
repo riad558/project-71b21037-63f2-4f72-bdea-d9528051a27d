@@ -14,6 +14,7 @@ import { errorMessage } from "@/lib/api";
 import { CATEGORY_GROUPS, CURRENCIES } from "@/lib/categories";
 import { PageHeader } from "@/components/tamora/bits";
 import { validateTaskInput } from "@/lib/task-rules";
+import { piAmountForBudget, piAmountLabel } from "@/lib/payment-rules";
 
 export const Route = createFileRoute("/_authenticated/post")({
   head: () => ({
@@ -124,6 +125,14 @@ function PostPage() {
             </Select>
           </Field>
         </div>
+        {Number(form.budget) > 0 ? (
+          <div className="rounded-2xl bg-secondary px-4 py-3 text-sm">
+            <p className="font-semibold" dir="ltr">
+              {t("pi.priceOnTask", { amount: piAmountLabel(piAmountForBudget(form.budget, form.currency)) })}
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">{t("pi.reservedHint")}</p>
+          </div>
+        ) : null}
         <Field label={t("post.fRequirements")} htmlFor="requirements" optional={t("common.optional")}>
           <Textarea id="requirements" rows={4} value={form.requirements} onChange={(e) => set("requirements")(e.target.value)} placeholder={t("post.reqPh")} maxLength={3000} />
         </Field>

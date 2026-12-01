@@ -8,6 +8,13 @@
       "when": 1795117987712,
       "tag": "0000_tamora_marketplace_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796111960111,
+      "tag": "0001_create_pi_payments",
+      "breakpoints": true
     }
   ]
 }

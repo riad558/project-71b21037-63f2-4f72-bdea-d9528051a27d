@@ -7,3 +7,5 @@
 - [x] Profiles with reviews; rating after completion
 - [x] Reporting form; disputes with evidence + history
 - [x] Admin dashboard: users, reports, disputes, suspend
+- [x] Pi payments: fixed Pi rate, Pi price reserved when posting, paid after delivery
+- [ ] Pi payments: register the app in the Pi Developer Portal and add its API key (waiting on the user)

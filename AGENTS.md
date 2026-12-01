@@ -36,3 +36,4 @@ use the editor.
 - Task status changes (select provider, submit, accept, revision, report problem, admin decisions, suspensions) go only through the SECURITY DEFINER database functions; clients never update `status`/`provider_id` directly, so the workflow can't be skipped.
 - Roles live in `public.user_roles` and are checked with `has_role`; the first account to sign up becomes admin.
 - Data is read with the browser client + React Query and protected by RLS; signed-in pages live under `src/routes/_authenticated/` (client-only gate).
+- Pi payments: the Pi API key is read only inside server functions, ledger rows are written only by the `pi_payment_*` SECURITY DEFINER functions, and Pi amounts come from the fixed price list in `src/lib/payment-rules.ts`.

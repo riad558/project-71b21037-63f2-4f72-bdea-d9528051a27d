@@ -1,12 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, CalendarDays, Flag, Users, Wallet } from "lucide-react";
+import { ArrowLeft, CalendarDays, Coins, Flag, Users, Wallet } from "lucide-react";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { piAmountForBudget, piAmountLabel } from "@/lib/payment-rules";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -92,8 +93,9 @@ function TaskPage() {
             <h1 className="mt-4 text-3xl font-bold leading-tight sm:text-4xl">{task.title}</h1>
             <p className="mt-2 text-sm text-muted-foreground">{t("task.postedOn", { date: formatRelative(task.created_at) })}</p>
 
-            <dl className="mt-6 grid grid-cols-3 gap-3 rounded-2xl bg-secondary p-4">
+            <dl className="mt-6 grid grid-cols-2 gap-3 rounded-2xl bg-secondary p-4 sm:grid-cols-4">
               <Fact icon={<Wallet />} label={t("common.budget")} value={formatMoney(task.budget, task.currency)} />
+              <Fact icon={<Coins />} label={t("pi.priceLabel")} value={piAmountLabel(piAmountForBudget(task.budget, task.currency))} />
               <Fact icon={<CalendarDays />} label={t("common.deadline")} value={task.deadline ? formatDate(task.deadline) : t("common.noDeadline")} />
               <Fact icon={<Users />} label={t("task.applicants")} value={String(count)} />
             </dl>

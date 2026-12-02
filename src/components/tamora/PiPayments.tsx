@@ -16,9 +16,10 @@ import { useAuth } from "@/hooks/use-auth";
 import { useI18n } from "@/lib/i18n";
 import type { DictKey } from "@/lib/i18n-dict";
 import { PI_SANDBOX, startPiPayment } from "@/lib/pi";
-import { beginPiPayment, cancelPiPayment, completePiPayment } from "@/lib/pi.functions";
+import { beginPiPayment, cancelPiPayment, completePiPayment, piPaymentsReady } from "@/lib/pi.functions";
 import { piAmountForBudget, piAmountLabel, piPaymentMemo, piUnitPrice } from "@/lib/payment-rules";
-import type { PiPayment } from "@/lib/api";
+import type { PiPayment, PiEscrow, PiEscrowEvent } from "@/lib/api";
+import { supabase } from "@/integrations/supabase/client";
 
 type Stage = "form" | "waiting" | "paid" | "cancelled" | "failed" | "noPi";
 
@@ -51,6 +52,7 @@ export function PayWithPiDialog({
   const beginPayment = useServerFn(beginPiPayment);
   const completePayment = useServerFn(completePiPayment);
   const cancelPayment = useServerFn(cancelPiPayment);
+  const checkReady = useServerFn(piPaymentsReady);
 
   const [open, setOpen] = useState(false);
   const [stage, setStage] = useState<Stage>("form");
@@ -65,6 +67,13 @@ export function PayWithPiDialog({
   }
 
   async function pay() {
+    try {
+      const ready = await checkReady();
+      if (!ready.ok) { setErrorKey("pi.err.escrow_unavailable"); return; }
+    } catch {
+      setErrorKey("pi.err.network");
+      return;
+    }
     if (amount <= 0) {
       setErrorKey("pi.err.bad_amount");
       return;
@@ -77,17 +86,18 @@ export function PayWithPiDialog({
       {
         onReadyForServerApproval: async (paymentId) => {
           const result = await beginPayment({ data: { taskId: task.id, paymentId, amount } });
-          if (!result.ok) throw new Error(result.error);
+           if (!result.ok) { setErrorKey(`pi.err.${result.error}`); throw new Error(result.error); }
         },
         onReadyForServerCompletion: async (paymentId, txid) => {
           const result = await completePayment({ data: { paymentId, txid } });
-          if (!result.ok) throw new Error(result.error);
+           if (!result.ok) { setErrorKey(`pi.err.${result.error}`); throw new Error(result.error); }
           setStage("paid");
           onPaid();
         },
         onCancel: async (paymentId) => {
-          await cancelPayment({ data: { paymentId, reason: "user_cancelled" } });
-          setStage("cancelled");
+           const result = await cancelPayment({ data: { paymentId, reason: "user_cancelled" } });
+           if (result.ok) setStage("cancelled");
+           else { setErrorKey(`pi.err.${result.error}`); setStage("failed"); }
         },
         onError: (error) => {
           console.error("[pi] payment failed", error);
@@ -223,34 +233,77 @@ export function PiPaymentsPanel({
   posterName,
   providerName,
   action,
+  escrow,
+  events,
+  onReview,
 }: {
   payments: PiPayment[];
   posterName: string;
   providerName: string;
   action?: ReactNode;
+  escrow?: PiEscrow | null;
+  events?: PiEscrowEvent[];
+  onReview?: () => void;
 }) {
   const { t, formatRelative } = useI18n();
   const { user } = useAuth();
+  const [reviewBusy, setReviewBusy] = useState(false);
+  const [reviewError, setReviewError] = useState(false);
+
+  async function requestReview() {
+    if (!escrow || reviewBusy) return;
+    setReviewBusy(true);
+    const { error } = await supabase.rpc("pi_escrow_request_review", { _task_id: escrow.task_id });
+    setReviewBusy(false);
+    setReviewError(Boolean(error));
+    if (!error) onReview?.();
+  }
 
   return (
     <section className="rounded-3xl border bg-card p-6 shadow-card">
       <h2 className="flex items-center gap-2 text-lg font-bold">
         <Coins className="size-5 text-highlight" /> {t("pi.panelTitle")}
       </h2>
+      <p className="mt-3 text-sm text-muted-foreground">{t("pi.custodyPaused")}</p>
+      {escrow ? (
+        <div className="mt-4 space-y-3 border-b pb-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="font-semibold" dir="ltr">{piAmountLabel(Number(escrow.amount))}</p>
+            <Badge variant={escrow.state === "held" ? "success" : "warning"}>
+              {t(`pi.escrow.${escrow.state}` as DictKey)}
+            </Badge>
+          </div>
+          {escrow.state === "quoted" ? <p className="text-sm text-muted-foreground">{t("pi.quoteOnly")}</p> : null}
+          {escrow.state === "held" && (user?.id === escrow.poster_id || user?.id === escrow.provider_id) ? (
+            <Button variant="outline" disabled={reviewBusy} onClick={requestReview}>
+              {reviewBusy ? <Loader2 className="animate-spin" /> : <CircleAlert />} {t("pi.requestReview")}
+            </Button>
+          ) : null}
+          {reviewError ? <p className="text-sm text-destructive">{t("common.error")}</p> : null}
+          {events?.length ? (
+            <ul className="space-y-2 border-t pt-3">
+              {events.map((event) => <li key={event.id} className="flex flex-wrap justify-between gap-2 text-xs">
+                <span>{t(`pi.event.${event.kind}` as DictKey)}</span>
+                <span className="text-muted-foreground">{formatRelative(event.created_at)}</span>
+              </li>)}
+            </ul>
+          ) : null}
+        </div>
+      ) : null}
       {action ? <div className="mt-4">{action}</div> : null}
       {!payments.length ? (
         <p className="mt-3 text-sm text-muted-foreground">{t("pi.noPayments")}</p>
       ) : (
-        <ul className="mt-4 space-y-3">
+        <div className="mt-4">
+        <p className="text-sm text-warning">{t("pi.legacyWarning")}</p>
+        <ul className="mt-3 space-y-3">
           {payments.map((p) => {
             const paid = p.payer_id === user?.id;
             return (
               <li key={p.id} className="rounded-2xl border bg-background p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-sm font-semibold">
-                    {paid
-                      ? t("pi.paidTo", { amount: piAmountLabel(p.amount), name: providerName })
-                      : t("pi.receivedFrom", { amount: piAmountLabel(p.amount), name: posterName })}
+                    {t("pi.legacyEntry", { amount: piAmountLabel(p.amount), name: paid ? providerName : posterName })}
                   </p>
                   <Badge variant={PI_STATUS_VARIANT[p.status] ?? "muted"}>
                     {t(`pi.status.${p.status}` as DictKey)}
@@ -266,6 +319,7 @@ export function PiPaymentsPanel({
             );
           })}
         </ul>
+        </div>
       )}
     </section>
   );

@@ -15,6 +15,13 @@
       "when": 1796111960111,
       "tag": "0001_create_pi_payments",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796200930368,
+      "tag": "0002_secure_pi_escrow_foundation",
+      "breakpoints": true
     }
   ]
 }

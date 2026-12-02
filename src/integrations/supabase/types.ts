@@ -24,6 +24,7 @@ export type Database = {
           status: Database["public"]["Enums"]["application_status"]
           task_id: string
         }
+        ComputedFields: never
         Insert: {
           cover_letter: string
           created_at?: string
@@ -69,6 +70,7 @@ export type Database = {
           id: string
           kind: string
         }
+        ComputedFields: never
         Insert: {
           author_id?: string | null
           body?: string
@@ -115,6 +117,7 @@ export type Database = {
           task_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           decision?: string
@@ -162,6 +165,7 @@ export type Database = {
           task_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_id?: string | null
           created_at?: string
@@ -204,6 +208,167 @@ export type Database = {
           },
         ]
       }
+      pi_escrow_events: {
+        Row: {
+          actor_id: string | null
+          amount: number | null
+          created_at: string
+          escrow_id: string
+          id: string
+          kind: string
+          payment_id: string | null
+          txid: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          amount?: number | null
+          created_at?: string
+          escrow_id: string
+          id?: string
+          kind: string
+          payment_id?: string | null
+          txid?: string | null
+        }
+        Update: {
+          actor_id?: string | null
+          amount?: number | null
+          created_at?: string
+          escrow_id?: string
+          id?: string
+          kind?: string
+          payment_id?: string | null
+          txid?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pi_escrow_events_escrow_id_fkey"
+            columns: ["escrow_id"]
+            isOneToOne: false
+            referencedRelation: "pi_escrows"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pi_escrow_payments: {
+        Row: {
+          amount: number
+          created_at: string
+          escrow_id: string
+          id: string
+          payer_id: string
+          payment_id: string
+          pi_uid: string
+          status: string
+          txid: string | null
+          verified_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          escrow_id: string
+          id?: string
+          payer_id: string
+          payment_id: string
+          pi_uid: string
+          status?: string
+          txid?: string | null
+          verified_at?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          escrow_id?: string
+          id?: string
+          payer_id?: string
+          payment_id?: string
+          pi_uid?: string
+          status?: string
+          txid?: string | null
+          verified_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pi_escrow_payments_escrow_id_fkey"
+            columns: ["escrow_id"]
+            isOneToOne: false
+            referencedRelation: "pi_escrows"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pi_escrows: {
+        Row: {
+          amount: number
+          budget: number
+          created_at: string
+          currency: string
+          id: string
+          network: string
+          poster_accepted_at: string | null
+          poster_id: string
+          provider_id: string | null
+          state: string
+          task_id: string
+          task_title: string
+          unit_price: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          budget: number
+          created_at?: string
+          currency: string
+          id?: string
+          network?: string
+          poster_accepted_at?: string | null
+          poster_id: string
+          provider_id?: string | null
+          state?: string
+          task_id: string
+          task_title: string
+          unit_price: number
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          budget?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          network?: string
+          poster_accepted_at?: string | null
+          poster_id?: string
+          provider_id?: string | null
+          state?: string
+          task_id?: string
+          task_title?: string
+          unit_price?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      pi_identities: {
+        Row: {
+          pi_uid: string
+          user_id: string
+          verified_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          pi_uid: string
+          user_id: string
+          verified_at?: string
+        }
+        Update: {
+          pi_uid?: string
+          user_id?: string
+          verified_at?: string
+        }
+        Relationships: []
+      }
       pi_payments: {
         Row: {
           amount: number
@@ -219,6 +384,7 @@ export type Database = {
           txid: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -286,6 +452,7 @@ export type Database = {
           status: Database["public"]["Enums"]["account_status"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           bio?: string
@@ -330,6 +497,7 @@ export type Database = {
           target_user_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           admin_note?: string
           created_at?: string
@@ -390,6 +558,7 @@ export type Database = {
           reviewer_id: string
           task_id: string
         }
+        ComputedFields: never
         Insert: {
           comment?: string
           created_at?: string
@@ -444,6 +613,7 @@ export type Database = {
           provider_id: string
           task_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           decided_at?: string | null
@@ -491,6 +661,7 @@ export type Database = {
           sender_id: string
           task_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -539,6 +710,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           budget: number
           category: string
@@ -594,6 +766,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -648,6 +821,47 @@ export type Database = {
         Args: { _task_id: string; _uid: string }
         Returns: boolean
       }
+      pi_escrow_begin: {
+        Args: {
+          _amount: number
+          _payer_id: string
+          _payment_id: string
+          _pi_uid: string
+          _task_id: string
+        }
+        Returns: {
+          amount: number
+          created_at: string
+          escrow_id: string
+          id: string
+          payer_id: string
+          payment_id: string
+          pi_uid: string
+          status: string
+          txid: string | null
+          verified_at: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "pi_escrow_payments"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      pi_escrow_request_review: {
+        Args: { _task_id: string }
+        Returns: undefined
+      }
+      pi_escrow_settle: {
+        Args: {
+          _payer_id: string
+          _payment_id: string
+          _status: string
+          _txid: string
+        }
+        Returns: undefined
+      }
+      pi_fixed_unit_price: { Args: { _currency: string }; Returns: number }
       pi_payment_begin: {
         Args: { _amount: number; _payment_id: string; _task_id: string }
         Returns: {

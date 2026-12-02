@@ -7,5 +7,9 @@
 - [x] Profiles with reviews; rating after completion
 - [x] Reporting form; disputes with evidence + history
 - [x] Admin dashboard: users, reports, disputes, suspend
-- [x] Pi payments: fixed Pi rate, Pi price reserved when posting, paid after delivery
+- [x] Pi payment UI and fixed-rate estimate (not an actual funds reservation)
+- [ ] Pi security: revoke browser settlement, verify Pi identity/transactions, retain audit trail and server quotes
+- [ ] Pi escrow: actual Testnet funding, payout and refund verification (blocked on Pi credentials, wallet/signing integration and live tests)
+- [ ] Refund policy approval (waiting on owner)
+- [ ] Deep security audit results (scan running)
 - [ ] Pi payments: register the app in the Pi Developer Portal and add its API key (waiting on the user)

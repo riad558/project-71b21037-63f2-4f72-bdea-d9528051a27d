@@ -23,7 +23,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { useI18n } from "@/lib/i18n";
-import { errorMessage, isSafeUrl, TASK_WITH_PEOPLE, type Message, type PiPayment, type Review, type Submission, type TaskWithPeople } from "@/lib/api";
+import { errorMessage, isSafeUrl, TASK_WITH_PEOPLE, type Message, type PiPayment, type PiEscrow, type PiEscrowEvent, type Review, type Submission, type TaskWithPeople } from "@/lib/api";
 import { EmptyState, LoadingBlock, StarInput, Stars, StatusBadge, UserAvatar } from "@/components/tamora/bits";
 import { PayWithPiDialog, PiPaymentsPanel } from "@/components/tamora/PiPayments";
 import { canPayWithPi, hasPaidAlready } from "@/lib/payment-rules";
@@ -47,24 +47,32 @@ function WorkspacePage() {
   const { taskId } = Route.useParams();
   const { t } = useI18n();
   const { user, isAdmin } = useAuth();
+  const qc = useQueryClient();
 
   const { data, isLoading } = useQuery({
     queryKey: ["workspace", taskId],
     queryFn: async () => {
-      const [task, subs, dispute, reviews, payments] = await Promise.all([
+      const [task, subs, dispute, reviews, payments, escrow] = await Promise.all([
         supabase.from("tasks").select(TASK_WITH_PEOPLE).eq("id", taskId).maybeSingle(),
         supabase.from("submissions").select("*").eq("task_id", taskId).order("created_at", { ascending: true }),
         supabase.from("disputes").select("id, status").eq("task_id", taskId).order("created_at", { ascending: false }).limit(1).maybeSingle(),
         supabase.from("reviews").select("*").eq("task_id", taskId),
         supabase.from("pi_payments").select("*").eq("task_id", taskId).order("created_at", { ascending: false }),
+        supabase.from("pi_escrows").select("*").eq("task_id", taskId).maybeSingle(),
       ]);
       if (task.error) throw task.error;
+      if (payments.error || escrow.error) throw payments.error ?? escrow.error;
+      const events = escrow.data ? await supabase.from("pi_escrow_events").select("*")
+        .eq("escrow_id", escrow.data.id).order("created_at", { ascending: true }) : null;
+      if (events?.error) throw events.error;
       return {
         task: task.data as unknown as TaskWithPeople | null,
         submissions: (subs.data ?? []) as Submission[],
         dispute: dispute.data,
         reviews: (reviews.data ?? []) as Review[],
         payments: (payments.data ?? []) as PiPayment[],
+        escrow: escrow.data as PiEscrow | null,
+        events: (events?.data ?? []) as PiEscrowEvent[],
       };
     },
   });
@@ -128,6 +136,9 @@ function WorkspacePage() {
           ) : null}
           <PiPaymentsPanel
             payments={payments}
+            escrow={data.escrow}
+            events={data.events}
+            onReview={() => { void qc.invalidateQueries({ queryKey: ["workspace", taskId] }); }}
             posterName={task.poster?.display_name ?? ""}
             providerName={task.provider?.display_name ?? ""}
             action={

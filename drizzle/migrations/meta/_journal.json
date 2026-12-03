@@ -22,6 +22,20 @@
       "when": 1796200930368,
       "tag": "0002_secure_pi_escrow_foundation",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796293730358,
+      "tag": "0003_tighten_pi_ledger_privileges",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796293745658,
+      "tag": "0004_stop_signup_admin_promotion",
+      "breakpoints": true
     }
   ]
 }

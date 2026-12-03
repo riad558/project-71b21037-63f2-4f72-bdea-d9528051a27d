@@ -34,7 +34,7 @@ use the editor.
 - All UI copy lives in `src/lib/i18n-dict.ts` (English + Arabic) and is read through `useI18n().t`; never hardcode visible strings, because the site must switch fully between LTR English and RTL Arabic.
 - Use logical Tailwind utilities (`ms-`, `pe-`, `start-`, `text-start`) and `flip-rtl` on directional icons so layouts mirror correctly in Arabic.
 - Task status changes (select provider, submit, accept, revision, report problem, admin decisions, suspensions) go only through the SECURITY DEFINER database functions; clients never update `status`/`provider_id` directly, so the workflow can't be skipped.
-- Roles live in `public.user_roles` and are checked with `has_role`; the first account to sign up becomes admin.
+- Roles live in `public.user_roles` and are checked with `has_role`; signup never grants admin, because automatic promotion lets a stranger seize the platform.
 - Data is read with the browser client + React Query and protected by RLS; signed-in pages live under `src/routes/_authenticated/` (client-only gate).
 - Pi payments: identity and payment DTOs are verified server-side before service-only ledger RPCs; legacy settlement RPCs must never be executable by authenticated clients because they allow forged payment states.
 - Pi escrow uses persistent server quotes and append-only events, separately from the preserved legacy ledger; an estimate never implies funds custody.

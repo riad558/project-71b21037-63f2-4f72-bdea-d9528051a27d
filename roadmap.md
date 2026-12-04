@@ -10,6 +10,7 @@
 - [x] Pi payment UI and fixed-rate estimate (not an actual funds reservation)
 - [ ] Pi security: revoke browser settlement, verify Pi identity/transactions, retain audit trail and server quotes
 - [ ] Pi escrow: actual Testnet funding, payout and refund verification (blocked on Pi credentials, wallet/signing integration and live tests)
-- [ ] Refund policy approval (waiting on owner)
+- [x] Read-only audit: INSERT/UPDATE/DELETE on tasks, offers and profiles; status/acceptance paths (no code or database changes)
+- [ ] Refund policy implementation (policy approved by owner)
 - [ ] Deep security audit results (scan running)
 - [ ] Pi payments: register the app in the Pi Developer Portal and add its API key (waiting on the user)

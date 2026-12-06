@@ -13,6 +13,7 @@
 - [x] Read-only audit: INSERT/UPDATE/DELETE on tasks, offers and profiles; status/acceptance paths (no code or database changes)
 - [ ] Refund policy implementation (policy approved by owner)
 - [x] Consolidated deep security findings and proposed code/database change inventory (review only)
-- [ ] Stage 1: account permissions and secure cancellation (waiting for explicit implementation approval)
+- [ ] Stage 1: account permissions and secure cancellation (authorized; implementation and isolated-account verification in progress)
+- [ ] Stage 1 reports: block restricted/suspended users from creating reports in UI and database (approved)
 - [ ] Stages 2–4: dispute privacy/integrity, agreed pricing and core regression (waiting for staged approval)
 - [ ] Pi payments: register the app in the Pi Developer Portal and add its API key (waiting on the user)

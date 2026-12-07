@@ -809,6 +809,11 @@ export type Database = {
         Args: { _dispute_id: string; _uid: string }
         Returns: boolean
       }
+      can_reply_or_review: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      cancel_task: { Args: { _task_id: string }; Returns: undefined }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -816,6 +821,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_active_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_active_user: { Args: { _uid: string }; Returns: boolean }
       is_task_participant: {
         Args: { _task_id: string; _uid: string }
